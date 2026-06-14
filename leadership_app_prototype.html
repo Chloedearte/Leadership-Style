@@ -358,6 +358,13 @@
       margin-top:10px;
     }
     .tools button{font-size:13px;padding:8px 11px;min-height:36px}
+    .saveStatus{
+      color:var(--muted);
+      font-size:13px;
+      font-weight:800;
+      margin-top:10px;
+      min-height:20px;
+    }
     .codex{
       white-space:pre-wrap;
       background:#17181e;
@@ -498,7 +505,7 @@
               </select>
             </div>
           </div>
-          <div class="privacyNote"><b>Privacy:</b><span>This prototype keeps your responses in this browser only. A production version should save anonymous records securely and keep admin access separate.</span></div>
+          <div class="privacyNote"><b>Privacy:</b><span>Your result is saved anonymously for trend reporting. This app does not ask for your name, email, phone number, or employee ID.</span></div>
           <div class="actions">
             <button class="quiet" type="button" onclick="show('home')">Back</button>
             <button class="primary" type="button" onclick="startQuiz()">Begin questions</button>
@@ -556,6 +563,7 @@
           <button class="primary" type="button" onclick="restartDemo()">Start again for demo</button>
           <button class="ghost" type="button" onclick="show('dashboard')">View admin trends</button>
         </div>
+        <p class="saveStatus" id="saveStatus" aria-live="polite"></p>
       </section>
 
       <section id="dashboard" class="view hide">
@@ -617,6 +625,42 @@
   </div>
 
 <script>
+const firebaseReady=(async()=>{
+  try{
+    const [{initializeApp},{getFirestore,collection,addDoc,serverTimestamp}]=await Promise.all([
+      import('https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js')
+    ]);
+    const firebaseConfig={
+      apiKey:'AIzaSyDq8arM2bUH1tn7KenNcWZ0UfUSUH6bgqY',
+      authDomain:'leadership-style-48cea.firebaseapp.com',
+      projectId:'leadership-style-48cea',
+      storageBucket:'leadership-style-48cea.firebasestorage.app',
+      messagingSenderId:'436796015020',
+      appId:'1:436796015020:web:f2eaad54d1294e17377a09',
+      measurementId:'G-PDEGMVJLKC'
+    };
+    const app=initializeApp(firebaseConfig);
+    const db=getFirestore(app);
+    window.saveLeadLabResponse=payload=>addDoc(collection(db,'responses'),{
+      ...payload,
+      createdAt:serverTimestamp(),
+      completedAt:serverTimestamp()
+    });
+    return true;
+  }catch(error){
+    console.error('Firebase failed to load',error);
+    return false;
+  }
+})();
+
+function withTimeout(promise,ms){
+  return Promise.race([
+    promise,
+    new Promise(resolve=>setTimeout(()=>resolve(false),ms))
+  ]);
+}
+
 const styleMap={
   vibe:{name:'The Vibe Setter',desc:'You create positive energy, bring people in, and make collaboration feel less scary.',strengths:['Makes people feel included','Builds team morale quickly','Good at opening conversations'],blindspots:['May avoid harder conversations','May over-focus on harmony','Needs clearer decision moments'],roadmap:['Practise giving one specific piece of feedback weekly','Ask quieter teammates for input first','End discussions with clear next steps']},
   calm:{name:'The Chaos Calmer',desc:'You stay composed when things get messy and help others regain focus.',strengths:['Handles pressure well','Creates psychological safety','Good at stabilising conflict'],blindspots:['May move too slowly in urgent moments','May under-communicate your own views','Can absorb too much emotional load'],roadmap:['Use a 20-second pause before reacting','Name the problem clearly before solving','Set boundaries on what you can own']},
@@ -644,6 +688,7 @@ const questions=[
 let answers=[];
 let profile={};
 let current=0;
+let quizStartedAt=0;
 
 function show(id){
   document.querySelectorAll('.view').forEach(v=>v.classList.add('hide'));
@@ -661,6 +706,7 @@ function startQuiz(){
   profile={study:study.value,age:age.value,exposure:exposure.value};
   answers=new Array(questions.length).fill(null);
   current=0;
+  quizStartedAt=Date.now();
   show('quiz');
   renderQ();
 }
@@ -723,6 +769,7 @@ function finishQuiz(){
   const ranked=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
   renderResult(ranked[0][0],ranked[1][0],scores);
   show('result');
+  saveAssessment(ranked[0][0],ranked[1][0],scores);
 }
 
 function renderResult(top,second,scores){
@@ -739,6 +786,60 @@ function renderResult(top,second,scores){
   strengths.innerHTML=s.strengths.map(x=>`<li>${x}</li>`).join('');
   blindspots.innerHTML=s.blindspots.map(x=>`<li>${x}</li>`).join('');
   roadmap.innerHTML=s.roadmap.map(x=>`<li>${x}</li>`).join('');
+}
+
+async function getSessionKeyHash(){
+  let sessionKey=localStorage.getItem('leadlab_session_key');
+  if(!sessionKey){
+    sessionKey=crypto.randomUUID ? crypto.randomUUID() : String(Date.now())+Math.random();
+    localStorage.setItem('leadlab_session_key',sessionKey);
+  }
+  const encoded=new TextEncoder().encode(sessionKey);
+  const hashBuffer=await crypto.subtle.digest('SHA-256',encoded);
+  return Array.from(new Uint8Array(hashBuffer)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+async function saveAssessment(primaryStyle,secondaryStyle,scores){
+  saveStatus.textContent='Connecting to database...';
+  const isFirebaseReady=await withTimeout(firebaseReady,8000);
+  if(!isFirebaseReady || !window.saveLeadLabResponse){
+    saveStatus.textContent='Result ready. Database connection is unavailable in this preview.';
+    return;
+  }
+  saveStatus.textContent='Saving anonymous result...';
+  try{
+    const painPoints=answers
+      .map((answer,index)=>({answer,question:questions[index]}))
+      .filter(x=>x.question.tag==='Pain point')
+      .map(x=>x.answer.text);
+    await window.saveLeadLabResponse({
+      profile:{
+        study:profile.study,
+        ageRange:profile.age,
+        exposure:profile.exposure
+      },
+      answers:answers.map((answer,index)=>({
+        questionId:`q${index+1}`,
+        selectedOptionId:`q${index+1}_o${answer.index+1}`,
+        selectedText:answer.text,
+        styleDimension:answer.style,
+        painPointTag:answer.tag
+      })),
+      scores,
+      primaryStyle,
+      primaryStyleName:styleMap[primaryStyle].name,
+      secondaryStyle,
+      secondaryStyleName:styleMap[secondaryStyle].name,
+      painPoints,
+      roadmapId:primaryStyle,
+      completionMs:quizStartedAt ? Date.now()-quizStartedAt : null,
+      sessionKeyHash:await getSessionKeyHash()
+    });
+    saveStatus.textContent='Anonymous result saved.';
+  }catch(error){
+    console.error(error);
+    saveStatus.textContent='Result shown, but Firestore did not accept the save yet. Check database rules before sharing.';
+  }
 }
 
 const mock={

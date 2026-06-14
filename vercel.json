@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/leadership_app_prototype.html"
+    }
+  ]
+}
