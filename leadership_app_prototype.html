@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lead Lab - Leadership Style Explorer</title>
+  <style>
+    :root{
+      --red:#e50914;
+      --red-dark:#ad0710;
+      --ink:#121318;
+      --muted:#60636d;
+      --paper:#fbfbfc;
+      --card:#ffffff;
+      --line:#e4e5ea;
+      --soft:#f3f4f6;
+      --green:#14745b;
+      --amber:#9a6415;
+      --blue:#245b9b;
+      --shadow:0 16px 44px rgba(18,19,24,.1);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:linear-gradient(180deg,#ffffff 0%,#f4f5f7 52%,#ffffff 100%);
+      color:var(--ink);
+      min-height:100vh;
+    }
+    button,select{font:inherit}
+    button{cursor:pointer}
+    button:focus-visible,select:focus-visible{
+      outline:3px solid rgba(229,9,20,.28);
+      outline-offset:3px;
+    }
+    .app{max-width:1160px;margin:0 auto;padding:20px}
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:22px;
+    }
+    .brand{display:flex;align-items:center;gap:12px;font-weight:900}
+    .logo{
+      width:42px;
+      height:42px;
+      border-radius:13px;
+      background:linear-gradient(135deg,var(--ink),var(--red));
+      color:#fff;
+      display:grid;
+      place-items:center;
+      box-shadow:var(--shadow);
+      letter-spacing:0;
+    }
+    .brand small{display:block;color:var(--muted);font-weight:750}
+    .nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .nav button,.primary,.ghost,.quiet{
+      border:0;
+      border-radius:999px;
+      padding:11px 16px;
+      font-weight:850;
+      min-height:44px;
+      transition:transform .18s,box-shadow .18s,border-color .18s,background .18s;
+    }
+    .primary{
+      background:linear-gradient(135deg,var(--red),var(--red-dark));
+      color:#fff;
+      box-shadow:0 12px 24px rgba(229,9,20,.2);
+    }
+    .ghost,.nav button{
+      background:#fff;
+      color:var(--ink);
+      border:1px solid var(--line);
+    }
+    .quiet{
+      background:transparent;
+      color:var(--muted);
+      border:1px solid transparent;
+    }
+    .primary:hover,.ghost:hover,.quiet:hover,.nav button:hover{transform:translateY(-1px)}
+    button:disabled{cursor:not-allowed;opacity:.45;transform:none!important}
+    .view{animation:fade .22s ease}
+    .hide{display:none!important}
+    @keyframes fade{from{opacity:.7;transform:translateY(6px)}to{opacity:1;transform:none}}
+    .hero{
+      display:grid;
+      grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);
+      gap:22px;
+      align-items:stretch;
+    }
+    .panel{
+      background:rgba(255,255,255,.92);
+      border:1px solid rgba(228,229,234,.95);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:26px;
+    }
+    .heroMain{
+      min-height:510px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+    }
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      width:max-content;
+      max-width:100%;
+      background:#17181e;
+      color:#fff;
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:13px;
+      font-weight:850;
+    }
+    .dot{width:9px;height:9px;border-radius:99px;background:var(--red)}
+    h1,h2,h3,p{overflow-wrap:anywhere}
+    h1{
+      margin:16px 0 14px;
+      font-size:clamp(42px,7vw,78px);
+      line-height:.94;
+      letter-spacing:0;
+    }
+    .lead{
+      color:var(--muted);
+      font-size:18px;
+      line-height:1.55;
+      max-width:66ch;
+    }
+    .heroActions,.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:22px}
+    .trustRow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}
+    .trustItem{
+      background:var(--paper);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:14px;
+      min-height:84px;
+    }
+    .trustItem b{display:block;font-size:24px;margin-bottom:4px}
+    .trustItem span{color:var(--muted);font-size:13px;font-weight:750}
+    .preview{
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      background:#17181e;
+      color:#fff;
+      overflow:hidden;
+      position:relative;
+    }
+    .previewTop{display:flex;justify-content:space-between;gap:12px;color:#d7d9df;font-size:13px;font-weight:800}
+    .mockQuestion{
+      background:#fff;
+      color:var(--ink);
+      border-radius:20px;
+      padding:20px;
+    }
+    .mockQuestion h2{font-size:26px;line-height:1.13;margin:12px 0 18px;letter-spacing:0}
+    .tagRow{display:flex;gap:8px;flex-wrap:wrap}
+    .tag{
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:999px;
+      padding:7px 10px;
+      font-size:12px;
+      color:var(--muted);
+      font-weight:850;
+    }
+    .choicePreview{
+      display:grid;
+      gap:9px;
+    }
+    .choicePreview span{
+      display:block;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px;
+      font-weight:800;
+    }
+    .insightStrip{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    .insightStrip div{
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.16);
+      border-radius:16px;
+      padding:14px;
+    }
+    .sectionTitle{font-size:34px;line-height:1.02;margin:0 0 8px;letter-spacing:0}
+    .narrow{max-width:880px;margin:0 auto}
+    .formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+    .field{
+      background:var(--paper);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:14px;
+    }
+    .field label{
+      display:block;
+      color:var(--muted);
+      font-size:12px;
+      font-weight:900;
+      text-transform:uppercase;
+      margin-bottom:8px;
+    }
+    select{
+      width:100%;
+      border:0;
+      background:transparent;
+      color:var(--ink);
+      font-weight:800;
+      min-height:34px;
+      outline:0;
+    }
+    .privacyNote{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      color:#4f535d;
+      background:#f7f7f9;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:13px 14px;
+      margin-top:18px;
+      line-height:1.45;
+      font-size:14px;
+    }
+    .quizShell{max-width:840px;margin:0 auto}
+    .quizCard{min-height:520px;display:flex;flex-direction:column}
+    .quizMeta{display:flex;justify-content:space-between;gap:14px;color:var(--muted);font-weight:850;margin-bottom:14px}
+    .progress{
+      height:12px;
+      background:#eceef2;
+      border-radius:999px;
+      overflow:hidden;
+    }
+    .bar{
+      height:100%;
+      width:0;
+      background:linear-gradient(90deg,var(--red),var(--ink));
+      transition:width .28s ease;
+    }
+    .questionText{font-size:32px;line-height:1.16;margin:24px 0;letter-spacing:0}
+    .options{display:grid;gap:12px}
+    .option{
+      display:grid;
+      grid-template-columns:auto 1fr;
+      gap:12px;
+      align-items:center;
+      width:100%;
+      text-align:left;
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:16px;
+      padding:15px;
+      font-weight:820;
+      color:var(--ink);
+      min-height:58px;
+    }
+    .optionMark{
+      width:24px;
+      height:24px;
+      border-radius:99px;
+      border:2px solid #c9ccd4;
+      display:grid;
+      place-items:center;
+      font-size:13px;
+      color:#fff;
+      flex:0 0 auto;
+    }
+    .option:hover,.option.selected{border-color:var(--red);box-shadow:0 0 0 4px rgba(229,9,20,.08)}
+    .option.selected .optionMark{background:var(--red);border-color:var(--red)}
+    .quizControls{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      margin-top:auto;
+      padding-top:24px;
+    }
+    .helperText{color:var(--muted);font-size:14px;margin-top:12px;min-height:22px}
+    .resultHero{display:grid;grid-template-columns:.95fr 1.05fr;gap:18px;align-items:stretch}
+    .styleBadge{
+      background:linear-gradient(135deg,#181920 0%,#4c1116 48%,var(--red) 100%);
+      color:#fff;
+      border-radius:var(--radius);
+      padding:28px;
+      box-shadow:var(--shadow);
+      min-height:360px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+    .styleName{font-size:50px;line-height:.98;font-weight:950;letter-spacing:0;margin:16px 0}
+    .resultLead{font-size:20px;line-height:1.45}
+    .actionCallout{
+      background:#fff;
+      border:1px solid var(--line);
+      border-left:5px solid var(--red);
+      border-radius:18px;
+      padding:18px;
+      margin-top:16px;
+    }
+    .actionCallout b{display:block;margin-bottom:6px}
+    .meterBlock{margin-top:14px}
+    .meterTop{display:flex;justify-content:space-between;gap:10px;font-weight:850;margin:12px 0 7px}
+    .meter{height:10px;background:#eceef2;border-radius:99px;overflow:hidden}
+    .meter span{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--ink));border-radius:99px}
+    .resultGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+    .mini h3{margin:0 0 10px;font-size:18px}
+    .mini ul{margin:0;padding-left:19px;color:var(--muted);line-height:1.5}
+    .resultActions{margin-top:16px}
+    .adminHeader{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+    .filterBar{display:flex;gap:10px;flex-wrap:wrap}
+    .filterBar select{background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 14px;min-height:44px;width:auto}
+    .dashboardGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .dashStat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+    .dashStat b{font-size:28px;display:block;margin-bottom:4px}
+    .dashStat span{color:var(--muted);font-weight:750;font-size:14px}
+    .charts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+    .barRow{display:grid;grid-template-columns:150px 1fr 44px;align-items:center;gap:10px;margin:12px 0;font-weight:780}
+    .barRow span:first-child{color:#34363d}
+    .barLine{height:12px;background:#eceef2;border-radius:999px;overflow:hidden}
+    .barLine span{display:block;height:100%;background:linear-gradient(90deg,var(--red),#22242c)}
+    .tableWrap{overflow:auto}
+    table{width:100%;border-collapse:separate;border-spacing:0 9px;min-width:620px}
+    th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase}
+    td{background:var(--paper);padding:13px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    td:first-child{border-left:1px solid var(--line);border-radius:14px 0 0 14px}
+    td:last-child{border-right:1px solid var(--line);border-radius:0 14px 14px 0}
+    .tools{
+      color:var(--muted);
+      margin:30px 0 10px;
+      font-size:13px;
+      text-align:center;
+    }
+    .tools summary{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      padding:8px 12px;
+      background:#fff;
+      font-weight:850;
+      cursor:pointer;
+    }
+    .toolButtons{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+      justify-content:center;
+      margin-top:10px;
+    }
+    .tools button{font-size:13px;padding:8px 11px;min-height:36px}
+    .codex{
+      white-space:pre-wrap;
+      background:#17181e;
+      color:#f7f7f8;
+      border-radius:18px;
+      padding:18px;
+      line-height:1.5;
+      max-height:560px;
+      overflow:auto;
+    }
+    .footer{color:var(--muted);font-size:13px;text-align:center;margin:12px 0 24px}
+    @media(max-width:900px){
+      .app{padding:14px}
+      .topbar{align-items:flex-start}
+      .brand small{font-size:12px}
+      .nav .ghost{display:none}
+      .hero,.resultHero,.charts{grid-template-columns:1fr}
+      .heroMain{min-height:auto}
+      .panel{padding:20px;border-radius:20px}
+      h1{font-size:46px}
+      .preview{display:none}
+      .formgrid,.dashboardGrid,.resultGrid{grid-template-columns:1fr}
+      .quizCard{min-height:calc(100vh - 150px)}
+      .questionText{font-size:27px}
+      .quizControls{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 24%);padding-top:28px;padding-bottom:4px}
+      .styleName{font-size:38px}
+      .adminHeader{display:block}
+      .filterBar{margin-top:12px}
+      .barRow{grid-template-columns:112px 1fr 38px;font-size:14px}
+    }
+    @media(max-width:520px){
+      .topbar{gap:10px}
+      .logo{width:38px;height:38px}
+      .nav button,.primary,.ghost,.quiet{width:100%;justify-content:center}
+      .nav{width:auto}
+      .heroActions .primary,.heroActions .ghost,.actions .primary,.actions .ghost{width:100%}
+      .sectionTitle{font-size:29px}
+      h1{font-size:42px}
+      .lead{font-size:16px}
+      .trustRow{grid-template-columns:repeat(3,1fr)}
+      .trustItem{padding:10px;min-height:92px}
+      .trustItem b{font-size:22px}
+      .trustItem span{font-size:12px}
+      .quizMeta{font-size:14px}
+      .option{grid-template-columns:24px 1fr}
+      .quizControls .quiet,.quizControls .primary{width:auto}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand" aria-label="Lead Lab">
+        <div class="logo">LL</div>
+        <div>
+          <div>Lead Lab</div>
+          <small>Leadership style explorer</small>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Primary">
+        <button class="ghost" type="button" onclick="show('home')">Home</button>
+        <button class="primary" type="button" onclick="show('profile')">Start</button>
+      </nav>
+    </header>
+
+    <main>
+      <section id="home" class="view">
+        <div class="hero">
+          <div class="panel heroMain">
+            <span class="eyebrow"><span class="dot"></span> 10-15 minute anonymous reflection</span>
+            <h1>Find your leadership energy.</h1>
+            <p class="lead">A scenario-based assessment for fresh grads and young professionals. Discover your leadership vibe, strongest habits, watch-outs, and one practical action to try this week.</p>
+            <div class="heroActions">
+              <button class="primary" type="button" onclick="show('profile')">Start the assessment</button>
+              <button class="ghost" type="button" onclick="show('profile')">See how it works</button>
+            </div>
+            <div class="trustRow" aria-label="Assessment details">
+              <div class="trustItem"><b>5</b><span>leadership styles</span></div>
+              <div class="trustItem"><b>15</b><span>workplace scenarios</span></div>
+              <div class="trustItem"><b>0</b><span>names or emails collected</span></div>
+            </div>
+          </div>
+          <aside class="panel preview" aria-label="Assessment preview">
+            <div class="previewTop"><span>Live preview</span><span>Question 1 / 15</span></div>
+            <div class="mockQuestion">
+              <div class="tagRow"><span class="tag">Team energy</span><span class="tag">Scenario choice</span></div>
+              <h2>Your group is stuck and everyone is quiet. What do you do?</h2>
+              <div class="choicePreview">
+                <span>Ask a light question so people feel safe to speak</span>
+                <span>Summarise the tension and calm the room</span>
+                <span>Set a quick agenda and assign talking points</span>
+              </div>
+            </div>
+            <div class="insightStrip">
+              <div><b>Instant result</b><br><span>Style, strengths, watch-outs</span></div>
+              <div><b>Growth roadmap</b><br><span>Three simple next steps</span></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="profile" class="view hide">
+        <div class="panel narrow">
+          <span class="eyebrow"><span class="dot"></span> Before we begin</span>
+          <h2 class="sectionTitle">Tell us your context.</h2>
+          <p class="lead">These segments help show leadership trends across groups. Your result does not require your name, email, phone number, or employee ID.</p>
+          <div class="formgrid">
+            <div class="field">
+              <label for="study">Background of study</label>
+              <select id="study">
+                <option>Business / Management</option>
+                <option>Technology / Computer Science</option>
+                <option>Data / Analytics</option>
+                <option>Engineering</option>
+                <option>Finance / Accounting</option>
+                <option>Arts / Communication</option>
+                <option>Science / Others</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="age">Age range</label>
+              <select id="age">
+                <option>18-20</option>
+                <option>21-23</option>
+                <option>24-26</option>
+                <option>27-30</option>
+                <option>31+</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="exposure">Leadership exposure</label>
+              <select id="exposure">
+                <option>No leadership experience yet</option>
+                <option>Led a group assignment/project in university</option>
+                <option>Held a student club/society role</option>
+                <option>Led a work project/task</option>
+                <option>Participated in competitions/case challenges/hackathons</option>
+              </select>
+            </div>
+          </div>
+          <div class="privacyNote"><b>Privacy:</b><span>This prototype keeps your responses in this browser only. A production version should save anonymous records securely and keep admin access separate.</span></div>
+          <div class="actions">
+            <button class="quiet" type="button" onclick="show('home')">Back</button>
+            <button class="primary" type="button" onclick="startQuiz()">Begin questions</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="quiz" class="view hide">
+        <div class="quizShell">
+          <div class="panel quizCard">
+            <div class="quizMeta">
+              <span id="qCount">Question 1 / 15</span>
+              <span id="qType">Scenario</span>
+            </div>
+            <div class="progress" role="progressbar" aria-label="Assessment progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="bar" id="quizBar"></div>
+            </div>
+            <h2 class="questionText" id="qText"></h2>
+            <div class="options" id="qOptions" role="list"></div>
+            <p class="helperText" id="helperText">Choose the option that feels closest. You can go back before submitting.</p>
+            <div class="quizControls">
+              <button class="quiet" id="backBtn" type="button" onclick="prevQuestion()">Back</button>
+              <button class="primary" id="nextBtn" type="button" onclick="nextQuestion()">Next</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="result" class="view hide">
+        <div class="resultHero">
+          <div class="styleBadge">
+            <div>
+              <span class="eyebrow" style="background:#fff;color:#17181e"><span class="dot"></span> Your leadership vibe</span>
+              <div class="styleName" id="styleName">The Vibe Setter</div>
+              <p class="resultLead" id="styleDesc">You create energy and make people feel safe to contribute.</p>
+            </div>
+            <p id="secondaryStyle">Your secondary style adds useful range to how you lead.</p>
+          </div>
+          <div class="panel">
+            <h2 class="sectionTitle">What this means at work</h2>
+            <p class="lead" id="resultLead"></p>
+            <div class="actionCallout">
+              <b>Your first move this week</b>
+              <span id="firstMove">Try one practical action in your next team moment.</span>
+            </div>
+            <div class="meterBlock" id="scoreMeters"></div>
+          </div>
+        </div>
+        <div class="resultGrid">
+          <div class="panel mini"><h3>Strengths</h3><ul id="strengths"></ul></div>
+          <div class="panel mini"><h3>Watch-outs</h3><ul id="blindspots"></ul></div>
+          <div class="panel mini"><h3>3-step roadmap</h3><ul id="roadmap"></ul></div>
+        </div>
+        <div class="resultActions actions">
+          <button class="primary" type="button" onclick="restartDemo()">Start again for demo</button>
+          <button class="ghost" type="button" onclick="show('dashboard')">View admin trends</button>
+        </div>
+      </section>
+
+      <section id="dashboard" class="view hide">
+        <div class="adminHeader">
+          <div>
+            <span class="eyebrow"><span class="dot"></span> Prototype admin view</span>
+            <h2 class="sectionTitle">Leadership trend dashboard</h2>
+            <p class="lead">In production, this view should sit behind authentication and only show aggregated anonymous data.</p>
+          </div>
+          <div class="filterBar" aria-label="Dashboard filters">
+            <select aria-label="Time range"><option>Last 30 days</option><option>This quarter</option><option>All time</option></select>
+            <select aria-label="Segment"><option>All segments</option><option>21-23</option><option>Technology</option><option>No experience yet</option></select>
+            <button class="ghost" type="button">Export CSV</button>
+          </div>
+        </div>
+        <div class="dashboardGrid">
+          <div class="dashStat"><b id="totalResp">128</b><span>Total responses</span></div>
+          <div class="dashStat"><b>78%</b><span>Completion rate</span></div>
+          <div class="dashStat"><b id="topStyle">Chaos Calmer</b><span>Top style</span></div>
+          <div class="dashStat"><b>42%</b><span>Top pain point: confidence</span></div>
+        </div>
+        <div class="charts">
+          <div class="panel"><h3>Leadership style distribution</h3><div id="styleBars"></div></div>
+          <div class="panel"><h3>Common pain points</h3><div id="painBars"></div></div>
+        </div>
+        <div class="charts">
+          <div class="panel"><h3>Trend by age range</h3><div id="ageBars"></div></div>
+          <div class="panel"><h3>Trend by exposure</h3><div id="exposureBars"></div></div>
+        </div>
+        <div class="panel" style="margin-top:14px">
+          <h3>Recent anonymous responses</h3>
+          <div class="tableWrap">
+            <table>
+              <thead><tr><th>Segment</th><th>Style</th><th>Top gap</th><th>Submitted</th></tr></thead>
+              <tbody id="responseRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="codex" class="view hide">
+        <div class="panel">
+          <h2 class="sectionTitle">Production build brief</h2>
+          <p class="lead">Use this when moving the prototype into a Firebase-backed production app.</p>
+          <div class="codex" id="codexPrompt"></div>
+        </div>
+      </section>
+    </main>
+
+    <details class="tools">
+      <summary>Prototype tools</summary>
+      <div class="toolButtons">
+        <button class="quiet" type="button" onclick="show('dashboard')">Admin dashboard</button>
+        <button class="quiet" type="button" onclick="show('codex')">Build brief</button>
+        <button class="quiet" type="button" onclick="resetPrototype()">Reset attempt</button>
+      </div>
+    </details>
+    <div class="footer">Prototype only. Production should use Firebase Hosting, Auth, Firestore, Security Rules, and optional Cloud Functions.</div>
+  </div>
+
+<script>
+const styleMap={
+  vibe:{name:'The Vibe Setter',desc:'You create positive energy, bring people in, and make collaboration feel less scary.',strengths:['Makes people feel included','Builds team morale quickly','Good at opening conversations'],blindspots:['May avoid harder conversations','May over-focus on harmony','Needs clearer decision moments'],roadmap:['Practise giving one specific piece of feedback weekly','Ask quieter teammates for input first','End discussions with clear next steps']},
+  calm:{name:'The Chaos Calmer',desc:'You stay composed when things get messy and help others regain focus.',strengths:['Handles pressure well','Creates psychological safety','Good at stabilising conflict'],blindspots:['May move too slowly in urgent moments','May under-communicate your own views','Can absorb too much emotional load'],roadmap:['Use a 20-second pause before reacting','Name the problem clearly before solving','Set boundaries on what you can own']},
+  spark:{name:'The Spark Plug',desc:'You motivate people with possibility, optimism and a strong sense of direction.',strengths:['Inspires action','Sees opportunities early','Raises team ambition'],blindspots:['May skip details','Can overwhelm quieter teammates','Needs follow-through discipline'],roadmap:['Convert big ideas into 3 practical actions','Invite challenge before finalising plans','Track one habit that improves execution']},
+  builder:{name:'The Game Plan Builder',desc:'You bring structure, clarity and direction so people know what to do next.',strengths:['Organises work clearly','Sets priorities well','Helps people execute'],blindspots:['May become too task-focused','Can appear less warm under stress','May need more flexibility'],roadmap:['Start meetings with purpose and end with ownership','Add one check-in question before assigning tasks','Build space for others to shape the plan']},
+  coach:{name:'The Growth Buddy',desc:'You care about helping others learn, develop and feel supported.',strengths:['Coaches with patience','Notices what people need','Encourages learning and reflection'],blindspots:['May hesitate to push performance','May take on too much support work','Needs sharper accountability'],roadmap:['Balance encouragement with clear expectations','Ask what support is needed and what they will own','Schedule follow-ups to review progress']}
+};
+const questions=[
+{t:'Your team is quiet during a discussion. What is your first move?',tag:'Team energy',o:[['Ask a light question so people feel safe to speak','vibe'],['Summarise the tension and calm the room','calm'],['Paint the opportunity and hype the team up','spark'],['Set a quick agenda and assign talking points','builder']]},
+{t:'A teammate misses a deadline. What do you do?',tag:'Feedback',o:[['Check what happened and what support they need','coach'],['Give direct feedback based on what you observed','builder'],['Stay calm and reset priorities together','calm'],['Motivate them by reconnecting the task to the bigger goal','spark']]},
+{t:'You are asked to lead a project with unclear instructions. What is your instinct?',tag:'Ambiguity',o:[['Create a simple structure and clarify deliverables','builder'],['Gather people and align on what success looks like','vibe'],['Turn uncertainty into a bold challenge','spark'],['Pause, map risks, then decide next steps','calm']]},
+{t:'Two teammates disagree strongly. What role do you naturally play?',tag:'Conflict',o:[['Mediator who helps both sides feel heard','calm'],['Connector who rebuilds trust and rapport','vibe'],['Coach who helps them learn from the tension','coach'],['Facilitator who brings the group back to decision criteria','builder']]},
+{t:'What kind of recognition feels most natural for you to give?',tag:'Engagement',o:[['Public shout-out that lifts the team mood','vibe'],['Specific praise linked to progress and effort','coach'],['Recognition that ties work to a bigger mission','spark'],['Acknowledgement of clear execution and ownership','builder']]},
+{t:'When you are stressed, your leadership watch-out is usually...',tag:'Pain point',o:[['I avoid tough conversations','vibe'],['I overthink and delay action','calm'],['I jump too quickly into ideas','spark'],['I become too controlling with tasks','builder']]},
+{t:'A junior asks for guidance. What do you prefer to do?',tag:'Development',o:[['Ask questions so they find their own answer','coach'],['Give them a clear step-by-step direction','builder'],['Encourage them that they are capable','spark'],['Make them feel comfortable asking more questions','vibe']]},
+{t:'Your group has 10 minutes left before presenting. What do you do?',tag:'Pressure',o:[['Calm everyone and reduce panic','calm'],['Lock the structure and assign final owners','builder'],['Bring energy so everyone presents confidently','vibe'],['Remind the team why the idea can win','spark']]},
+{t:'What leadership skill do you most want to build now?',tag:'Pain point',o:[['Confidence to speak up','spark'],['Giving feedback without feeling bad','coach'],['Managing conflict calmly','calm'],['Delegating and setting direction','builder']]},
+{t:'What motivates you most when working with others?',tag:'Motivation',o:[['A strong team bond','vibe'],['Seeing people grow','coach'],['Achieving something ambitious','spark'],['Delivering a clear outcome','builder']]},
+{t:'When someone gives you feedback, you usually...',tag:'Self-awareness',o:[['Reflect and look for patterns','calm'],['Ask how you can improve practically','coach'],['Use it as fuel to push harder','spark'],['Turn it into an action plan','builder']]},
+{t:'A new change is announced and people are confused. What do you focus on?',tag:'Change',o:[['Explain the why and keep communication open','spark'],['Create a simple plan and timeline','builder'],['Listen to concerns and acknowledge emotions','calm'],['Keep the team connected through the transition','vibe']]},
+{t:'What would your friends likely say about you in group work?',tag:'Imprint',o:[['You make the group feel alive','vibe'],['You keep everyone grounded','calm'],['You push us to aim higher','spark'],['You make things organised','builder']]},
+{t:'What do you find hardest as an early-career leader?',tag:'Pain point',o:[['Being taken seriously','spark'],['Saying no or setting boundaries','calm'],['Holding others accountable','coach'],['Letting go and trusting others','builder']]},
+{t:'Pick the ending that feels most like you: "A good leader should..."',tag:'Belief',o:[['Make people feel they belong','vibe'],['Stay steady when things get hard','calm'],['Help others believe more is possible','spark'],['Turn ideas into action','builder']]}
+];
+let answers=[];
+let profile={};
+let current=0;
+
+function show(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.add('hide'));
+  document.getElementById(id).classList.remove('hide');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='dashboard') renderDashboard();
+  if(id==='codex') renderCodex();
+}
+
+function startQuiz(){
+  if(localStorage.getItem('leadlab_completed')){
+    alert('Prototype rule: one attempt per browser/device session. Use Reset attempt in Prototype tools if you want to test again.');
+    return;
+  }
+  profile={study:study.value,age:age.value,exposure:exposure.value};
+  answers=new Array(questions.length).fill(null);
+  current=0;
+  show('quiz');
+  renderQ();
+}
+
+function renderQ(){
+  const q=questions[current];
+  const selected=answers[current];
+  const progress=Math.round(((current+1)/questions.length)*100);
+  qCount.textContent=`Question ${current+1} / ${questions.length}`;
+  qType.textContent=q.tag;
+  quizBar.style.width=progress+'%';
+  document.querySelector('.progress').setAttribute('aria-valuenow',progress);
+  qText.textContent=q.t;
+  helperText.textContent=selected?'Ready when you are. You can still change your answer.':'Choose the option that feels closest. You can go back before submitting.';
+  backBtn.disabled=current===0;
+  nextBtn.textContent=current===questions.length-1?'See my result':'Next';
+  qOptions.innerHTML='';
+  q.o.forEach(([text,style],index)=>{
+    const b=document.createElement('button');
+    const isSelected=selected && selected.text===text;
+    b.type='button';
+    b.className='option'+(isSelected?' selected':'');
+    b.setAttribute('role','listitem');
+    b.setAttribute('aria-pressed',isSelected?'true':'false');
+    b.innerHTML=`<span class="optionMark">${isSelected?'✓':''}</span><span>${text}</span>`;
+    b.onclick=()=>selectAns(style,text,q.tag,index);
+    qOptions.appendChild(b);
+  });
+}
+
+function selectAns(style,text,tag,index){
+  answers[current]={style,text,tag,index};
+  renderQ();
+}
+
+function nextQuestion(){
+  if(!answers[current]){
+    helperText.textContent='Pick one option to continue.';
+    return;
+  }
+  if(current<questions.length-1){
+    current++;
+    renderQ();
+    return;
+  }
+  finishQuiz();
+}
+
+function prevQuestion(){
+  if(current>0){
+    current--;
+    renderQ();
+  }
+}
+
+function finishQuiz(){
+  localStorage.setItem('leadlab_completed','true');
+  const scores={vibe:0,calm:0,spark:0,builder:0,coach:0};
+  answers.forEach(a=>{ if(a) scores[a.style]++; });
+  const ranked=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  renderResult(ranked[0][0],ranked[1][0],scores);
+  show('result');
+}
+
+function renderResult(top,second,scores){
+  const s=styleMap[top];
+  styleName.textContent=s.name;
+  styleDesc.textContent=s.desc;
+  secondaryStyle.textContent=`Your secondary style is ${styleMap[second].name}, which adds useful range to how you lead.`;
+  resultLead.textContent=`${s.desc} Your result is a starting point for self-awareness, not a fixed label. Use it to notice how you naturally show up in group work, feedback moments, and pressure.`;
+  firstMove.textContent=s.roadmap[0];
+  scoreMeters.innerHTML=Object.entries(scores).map(([k,v])=>`
+    <div class="meterTop"><span>${styleMap[k].name}</span><span>${v}/${questions.length}</span></div>
+    <div class="meter" aria-label="${styleMap[k].name} score"><span style="width:${(v/questions.length)*100}%"></span></div>
+  `).join('');
+  strengths.innerHTML=s.strengths.map(x=>`<li>${x}</li>`).join('');
+  blindspots.innerHTML=s.blindspots.map(x=>`<li>${x}</li>`).join('');
+  roadmap.innerHTML=s.roadmap.map(x=>`<li>${x}</li>`).join('');
+}
+
+const mock={
+  styles:{'Chaos Calmer':31,'Vibe Setter':27,'Game Plan Builder':25,'Growth Buddy':23,'Spark Plug':22},
+  pain:{'Confidence to speak up':42,'Giving feedback':35,'Delegating clearly':28,'Managing conflict':24,'Setting boundaries':21},
+  age:{'21-23':52,'24-26':46,'18-20':18,'27-30':12},
+  exposure:{'Group project':38,'Student society':29,'Competition/Hackathon':27,'No experience yet':20,'Work project':14}
+};
+
+function bars(obj){
+  const max=Math.max(...Object.values(obj));
+  return Object.entries(obj).map(([k,v])=>`
+    <div class="barRow">
+      <span>${k}</span>
+      <div class="barLine"><span style="width:${(v/max)*100}%"></span></div>
+      <b>${v}</b>
+    </div>
+  `).join('');
+}
+
+function renderDashboard(){
+  styleBars.innerHTML=bars(mock.styles);
+  painBars.innerHTML=bars(mock.pain);
+  ageBars.innerHTML=bars(mock.age);
+  exposureBars.innerHTML=bars(mock.exposure);
+  responseRows.innerHTML=[
+    ['24-26 / Tech','Chaos Calmer','Confidence','Today'],
+    ['21-23 / Business','Vibe Setter','Feedback','Today'],
+    ['24-26 / Engineering','Game Plan Builder','Delegation','Yesterday'],
+    ['21-23 / Data','Spark Plug','Follow-through','Yesterday']
+  ].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+}
+
+function resetPrototype(){
+  localStorage.removeItem('leadlab_completed');
+  answers=[];
+  current=0;
+  show('home');
+}
+
+function restartDemo(){
+  localStorage.removeItem('leadlab_completed');
+  show('profile');
+}
+
+function renderCodex(){
+  codexPrompt.textContent=`Build a Firebase web app called Lead Lab. Target users: fresh graduates and young professionals with less than 2 years working experience. Purpose: discover leadership style, strengths/gaps, personalised 3-step roadmap, workplace leadership situations, and HR/L&D trend analytics.
+
+Experience: public anonymous link; no name, email, phone or employee ID collected. Profile fields: background of study, age range, leadership exposure. Assessment length: 10-15 minutes. Style: game-like situational choices with progress feedback. Visual style: playful Gen Z with red/white/black energy, but no direct brand reference.
+
+Results: show immediately after completion. Include playful leadership style name, summary, strengths, blind spots, top pain points, first action this week, and simple 3-step development roadmap.
+
+Retake rule: one attempt per browser/device session for public users. In Firestore, store anonymous response id and session fingerprint hash if available, not PII.
+
+Admin: dashboard visible only to approved admin email(s). Use Firebase Authentication, then Firestore security rules checking approved admin list. Dashboard must show total responses, completion rate, leadership style distribution, trends by age range, trends by background of study, trends by leadership exposure, common pain points, recent anonymous submissions, filters, and export-ready data.
+
+Firebase proposal:
+- Hosting: deploy web app.
+- Auth: admin login only. Respondents do not log in.
+- Firestore collections:
+  /responses/{responseId}: createdAt, completedAt, profile {study, ageRange, exposure}, answers [{questionId, selectedOptionId, styleDimension, painPointTag}], scores {vibe, calm, spark, builder, coach}, primaryStyle, secondaryStyle, painPoints[], roadmapId, completionMs, sessionKeyHash.
+  /questions/{questionId}: order, scenarioText, category, options [{id,label,styleDimension,painPointTag,scoreWeight}].
+  /styleProfiles/{styleId}: name, description, strengths[], blindspots[], roadmapSteps[], coachingTips[].
+  /adminUsers/{emailHash}: email, role, active.
+- Security rules: allow public create only for responses with validated schema; deny read responses to public; allow admin read only if authenticated and approved.
+
+Build pages:
+1. Public landing page.
+2. Anonymous profile page.
+3. Assessment page with one scenario per screen, back button, select-then-next behavior, and accessible progress.
+4. Result page with style badge, meaning-at-work section, strengths, watch-outs, first action, and roadmap.
+5. Admin login page.
+6. Admin dashboard page with charts, filters, empty states, loading states, and export.
+7. Optional question/content management for v2.`;
+}
+
+renderDashboard();
+renderCodex();
+</script>
+</body>
+</html>
